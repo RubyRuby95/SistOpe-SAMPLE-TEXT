@@ -9,6 +9,7 @@
 #include <atomic>
 #include <random>
 #include <ctime>
+#include <chrono>
 #include <cerrno>
 #include <cstdio>
 #include <csignal>
@@ -114,20 +115,42 @@ static string mayusculas(string texto) {
     return texto;
 }
 
+// Fecha y hora con milisegundos: 2026-11-30 10:01:10.452
+// (los milisegundos permiten medir tiempos de respuesta de los jugadores)
 static string marcaTiempo() {
-    time_t ahora = time(nullptr);
+    auto ahora = chrono::system_clock::now();
+    time_t segundos = chrono::system_clock::to_time_t(ahora);
+    long milis = static_cast<long>(
+        chrono::duration_cast<chrono::milliseconds>(ahora.time_since_epoch()).count() % 1000);
     tm info;
-    localtime_r(&ahora, &info);
+    localtime_r(&segundos, &info);
     char buffer[32];
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &info);
-    return buffer;
+    char completo[48];
+    snprintf(completo, sizeof(completo), "%s.%03ld", buffer, milis);
+    return completo;
 }
 
-// Formato: fecha hora, jugador, equipo, ACCION
+// Identificador de la partida de esta ejecucion del servidor (cada ejecucion = una partida).
+static int idPartida = 1;
+
+// Cuenta las ejecuciones anteriores registradas en el log (lineas SERVIDOR_INICIA) y devuelve la siguiente.
+// Funciona tambien con logs antiguos que no tenian id_partida.
+static int siguienteIdPartida(const string& archivo) {
+    ifstream entrada(archivo);
+    int previas = 0;
+    string linea;
+    while (getline(entrada, linea)) {
+        if (linea.find(";SERVIDOR_INICIA;") != string::npos) previas++;
+    }
+    return previas + 1;
+}
+
+// Formato: id_partida;fecha_hora;jugador;equipo;ACCION[;detalle]
 static void registrar(const string& jugador, const string& equipo,
                       const string& accion, const string& detalle = "") {
     lock_guard<mutex> guardia(mtxLog);
-    archivoLog << marcaTiempo() << ";" << (jugador.empty() ? "SERVIDOR" : jugador)
+    archivoLog << idPartida << ";" << marcaTiempo() << ";" << (jugador.empty() ? "SERVIDOR" : jugador)
                << ";" << (equipo.empty() ? "-" : equipo) << ";" << accion;
     if (!detalle.empty()) archivoLog << ";" << detalle;
     archivoLog << "\n";
@@ -507,6 +530,7 @@ int main() {
         return 1;
     }
 
+    idPartida = siguienteIdPartida(cfg.archivoLog);   // debe calcularse ANTES de abrir el log para escribir
     archivoLog.open(cfg.archivoLog, ios::app);
     if (!archivoLog.is_open()) {
         cerr << "Error: no se pudo abrir el archivo de log '" << cfg.archivoLog << "'\n";
@@ -544,7 +568,7 @@ int main() {
 
     registrar("", "", "SERVIDOR_INICIA", "puerto=" + to_string(cfg.puerto));
     cout << "Servidor escuchando en el puerto " << cfg.puerto << " (Ctrl+C para cerrar)\n";
-    cout << "Log: " << cfg.archivoLog << "\n";
+    cout << "Log: " << cfg.archivoLog << " (id de partida: " << idPartida << ")\n";
 
     vector<thread> hilos;
     while (!terminado) {

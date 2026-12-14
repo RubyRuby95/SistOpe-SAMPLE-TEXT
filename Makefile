@@ -48,6 +48,9 @@ SRC += FuncionesEntrega3/NumeroThreads.cpp
 
 
 
+# --- Entrega 4: estadisticas del juego (invoca un programa Python) ---
+SRC += FuncionesEntrega4/EstadisticasJuego.cpp
+
 OBJ = $(SRC:.cpp=.o)
 
 all: programa multi servidor_juego cliente_juego

@@ -35,7 +35,7 @@ struct LectorLineas {
             if (n < 0 && errno == EINTR) continue;
             if (n <= 0) return false;
             buffer.append(temporal, static_cast<size_t>(n));
-            // protección: un cliente no puede mandar líneas gigantes
+            // proteccion: un cliente no puede mandar lineas gigantes
             if (buffer.size() > 8192 && buffer.find('\n') == std::string::npos) return false;
             return true;
         }

@@ -11,6 +11,7 @@
 #include "FuncionesEntrega2/interpalindromo.h"
 #include "FuncionesEntrega2/funcion.h"
 #include "FuncionesEntrega3/IndiceInvertido.h"
+#include "FuncionesEntrega4/EstadisticasJuego.h"
 #include "FuncionesAdministrador/CargarUsuarios.h"
 
 using namespace std;
@@ -69,6 +70,7 @@ int main(int argc, char* argv[]) {
         cout << "6. Conteo sobre texto" << endl;
         cout << "7. Conteo sobre archivo" << endl;
         cout << "8. Crear indice invertido" << endl;
+        cout << "9. Estadisticas del juego multiplayer" << endl;
         
         cout << "Ingrese opcion: ";
         int opcion = verificarNumero();
@@ -136,6 +138,10 @@ int main(int argc, char* argv[]) {
 
             case 8:
                CrearIndiceInvertido();
+               break;
+
+            case 9:
+               EstadisticasJuego();
                break;
             default:
                 cout << "Opcion no valida. Intente de nuevo." << endl;

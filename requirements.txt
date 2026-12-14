@@ -1,0 +1,3 @@
+# Dependencias de Python del proyecto (Entrega 4: estadisticas y analisis).
+# Version de Python recomendada: 3.8 o superior.
+matplotlib>=3.3
