@@ -3,6 +3,8 @@
 #include <string>
 #include <cstring>
 #include <vector>
+#include <sys/wait.h>
+#include <unistd.h>
 #include "Usuario.h"
 #include "funcionesGenerales.h"
 #include "FuncionesInterfaz/Mediario.h"
@@ -13,8 +15,39 @@
 #include "FuncionesEntrega3/IndiceInvertido.h"
 #include "FuncionesEntrega4/EstadisticasJuego.h"
 #include "FuncionesAdministrador/CargarUsuarios.h"
+#include "FuncionesAdministrador/Config.h"
 
 using namespace std;
+
+static void ejecutarAnalisisRendimiento() {
+    string rutaCoordinador = obtenerVariableEnv("PATH_ANALISIS_RENDIMIENTO");
+    if (rutaCoordinador.empty()) {
+        cerr << "[!] Falta la variable PATH_ANALISIS_RENDIMIENTO en .env o en el entorno." << endl;
+        return;
+    }
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        perror("[!] Error al crear el proceso de analisis de rendimiento");
+        return;
+    }
+
+    if (pid == 0) {
+        execl(rutaCoordinador.c_str(), rutaCoordinador.c_str(), static_cast<char*>(nullptr));
+        perror("[!] Error al ejecutar el coordinador de rendimiento");
+        _exit(127);
+    }
+
+    int estado = 0;
+    if (waitpid(pid, &estado, 0) < 0) {
+        perror("[!] Error esperando al coordinador de rendimiento");
+        return;
+    }
+
+    if (!WIFEXITED(estado) || WEXITSTATUS(estado) != 0) {
+        cerr << "[!] El analisis de rendimiento finalizo con errores." << endl;
+    }
+}
 
 
 int main(int argc, char* argv[]) {
@@ -71,6 +104,7 @@ int main(int argc, char* argv[]) {
         cout << "7. Conteo sobre archivo" << endl;
         cout << "8. Crear indice invertido" << endl;
         cout << "9. Estadisticas del juego multiplayer" << endl;
+        cout << "10. Analisis de rendimiento del indice invertido" << endl;
         
         cout << "Ingrese opcion: ";
         int opcion = verificarNumero();
@@ -143,6 +177,11 @@ int main(int argc, char* argv[]) {
             case 9:
                EstadisticasJuego();
                break;
+
+            case 10:
+               ejecutarAnalisisRendimiento();
+               break;
+
             default:
                 cout << "Opcion no valida. Intente de nuevo." << endl;
                 break;

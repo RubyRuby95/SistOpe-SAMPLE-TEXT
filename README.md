@@ -31,7 +31,7 @@ cp .env.example .env
 
 > Todos los programas se ejecutan **desde la carpeta raíz del proyecto**, porque leen el archivo `.env` del directorio actual.
 
-**Paso 2 – Compilar** (genera `programa`, `multi`, `servidor_juego` y `cliente_juego`):
+**Paso 2 – Compilar** (genera los programas principales y las herramientas del análisis de rendimiento):
 
 ```bash
 make
@@ -102,6 +102,21 @@ El repositorio incluye una plantilla `.env.example` con todos los valores; basta
 | `GAME_MAX_PLAYERS_PER_TEAM` | servidor | Máximo de jugadores por equipo | 1 – 100 | `4` |
 
 Además se exige `GAME_MIN_TEAMS ≤ GAME_MAX_TEAMS` y `GAME_MIN_PLAYERS_PER_TEAM ≤ GAME_MAX_PLAYERS_PER_TEAM`.
+
+### Problema 3 – Análisis de rendimiento del índice invertido
+
+Agrega estas variables al archivo `.env` para configurar la opción **10** del menú. Las rutas relativas se resuelven desde la carpeta raíz del proyecto:
+
+| Variable | Ejemplo |
+|:---------|:--------|
+| `PATH_ANALISIS_RENDIMIENTO` | `bin/coordinador_rendimiento` |
+| `PATH_GENERADOR_INDICE` | `bin/generador_indice` |
+| `PATH_LOG_RENDIMIENTO` | `resultados/analisis_rendimiento.csv` |
+| `PATH_PYTHON_RENDIMIENTO` | `AnalisisRendimiento/analisis_rendimiento.py` |
+| `PATH_GRAFICOS_RENDIMIENTO` | `resultados/analisis_rendimiento` |
+| `PATH_PYTHON_BIN` | `python3` |
+
+Instala las dependencias Python con `pip install -r requirements.txt`. Luego de compilar con `make`, ejecuta el programa y selecciona **10. Análisis de rendimiento del índice invertido**. El análisis genera cinco mediciones con distintas cantidades de threads, guarda el CSV y produce gráficos.
 
 ### Ejemplo de uso con variables exportadas
 
@@ -212,6 +227,10 @@ Pide la ruta de un archivo de texto y entrega un resumen con la cantidad de voca
 ### 5.8 Crear índice invertido
 
 Construye el índice invertido de todos los libros de `LIBROS_DIR` usando varios threads. El detalle del funcionamiento está en la [sección 6](#6-entrega-3--problema-1-índice-invertido-paralelo). Al terminar muestra un resumen (libros procesados, palabras distintas, tiempo y archivo generado) y pide ingresar `0` para volver al menú.
+
+### 5.9 Análisis de rendimiento del índice invertido
+
+Ejecuta secuencialmente el generador del índice con 1, 2, 4, 8 y 16 threads; registra los tiempos en un CSV y genera gráficos de tiempo, productividad y speedup. Requiere las variables indicadas en la [sección 3](#problema-3--análisis-de-rendimiento-del-índice-invertido) y que `make` haya compilado las herramientas en `bin/`.
 
 ---
 
@@ -404,7 +423,7 @@ Para eventos del servidor el jugador es `SERVIDOR` y el equipo `-`. Ejemplo real
 ```
 .
 ├── main.cpp                     Menú principal
-├── Makefile                     Compila programa, multi, servidor_juego y cliente_juego
+├── Makefile                     Compila los programas principales y las herramientas de análisis
 ├── .env.example                 Plantilla de variables de entorno (copiar a .env)
 ├── Database/                    USUARIOS.txt, PERFILES.txt y LIBROS/
 ├── FuncionesAdministrador/      Gestión de usuarios/perfiles y lectura del .env (Config.cpp)
@@ -425,5 +444,6 @@ Para eventos del servidor el jugador es `SERVIDOR` y el equipo `-`. Ejemplo real
 │   ├── ServidorJuego.cpp          Servidor
 │   ├── ClienteJuego.cpp           Cliente
 │   └── Protocolo.h                Envío y lectura de líneas por socket
+├── AnalisisRendimiento/         Coordinador, generador del índice y gráficos de rendimiento
 └── ProgramaMultiMatriz/         Multiplicación de matrices
 ```

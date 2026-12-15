@@ -40,6 +40,18 @@ SRC += FuncionesEntrega3/ColaTrabajo.cpp
 SRC += FuncionesEntrega3/ThreadsTrabajadores.cpp
 SRC += FuncionesEntrega3/NumeroThreads.cpp
 
+# Modulos reutilizados por el generador del analisis de rendimiento.
+ENTREGA3_CORE_SRC = FuncionesEntrega3/Semaforos.cpp \
+                    FuncionesEntrega3/ConteoPalabras.cpp \
+                    FuncionesEntrega3/IdentificacionLibros.cpp \
+                    FuncionesEntrega3/ConstruccionIndice.cpp \
+                    FuncionesEntrega3/Finalizacion.cpp \
+                    FuncionesEntrega3/CarpetaLibros.cpp \
+                    FuncionesEntrega3/ColaTrabajo.cpp \
+                    FuncionesEntrega3/ThreadsTrabajadores.cpp \
+                    FuncionesEntrega3/NumeroThreads.cpp
+ENTREGA3_CORE_OBJ = $(ENTREGA3_CORE_SRC:.cpp=.o)
+
 # Modulos del companero (quitar el # cuando entregue sus archivos)
 # SRC += FuncionesEntrega3/CarpetaLibros.cpp
 # SRC += FuncionesEntrega3/ColaTrabajo.cpp
@@ -53,7 +65,7 @@ SRC += FuncionesEntrega4/EstadisticasJuego.cpp
 
 OBJ = $(SRC:.cpp=.o)
 
-all: programa multi servidor_juego cliente_juego
+all: programa multi servidor_juego cliente_juego bin/coordinador_rendimiento bin/generador_indice
 
 programa: $(OBJ)
 	$(CXX) $(CXXFLAGS) -o programa $(OBJ)
@@ -69,5 +81,14 @@ servidor_juego: Juego/ServidorJuego.cpp Juego/Protocolo.h FuncionesAdministrador
 cliente_juego: Juego/ClienteJuego.cpp Juego/Protocolo.h FuncionesAdministrador/Config.cpp
 	$(CXX) $(CXXFLAGS) Juego/ClienteJuego.cpp FuncionesAdministrador/Config.cpp -o cliente_juego
 
+# Entrega 4 - Analisis de rendimiento del indice invertido
+bin/coordinador_rendimiento: AnalisisRendimiento/coordinador_rendimiento.cpp FuncionesAdministrador/Config.o
+	mkdir -p bin
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+bin/generador_indice: AnalisisRendimiento/generador_indice.cpp $(ENTREGA3_CORE_OBJ) FuncionesAdministrador/Config.o
+	mkdir -p bin
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
 clean:
-	rm -f $(OBJ) programa multi servidor_juego cliente_juego
+	rm -f $(OBJ) programa multi servidor_juego cliente_juego bin/coordinador_rendimiento bin/generador_indice
