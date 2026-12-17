@@ -11,16 +11,18 @@ Aplicación en C++ que simula la gestión básica de un sistema operativo median
 5. [Módulos del menú](#5-módulos-del-menú)
 6. [Entrega 3 – Problema 1: índice invertido paralelo](#6-entrega-3--problema-1-índice-invertido-paralelo)
 7. [Entrega 3 – Problema 2: juego multiplayer por sockets](#7-entrega-3--problema-2-juego-multiplayer-por-sockets)
-8. [Estructura del repositorio](#8-estructura-del-repositorio)
+8. [Entrega 4 – Buscador, rendimiento, estadísticas y evidencias](#8-entrega-4--buscador-rendimiento-estadísticas-y-evidencias)
+9. [Estructura del repositorio](#9-estructura-del-repositorio)
 
 ---
 
 ## 1. Pre-requisitos
 
-- Linux o WSL (se usan semáforos POSIX y sockets POSIX)
-- Compilador de C++ con soporte de C++17 (por ejemplo `g++`)
+- Linux o WSL (se usan semáforos, FIFOs y sockets POSIX)
+- Compilador de C++ con soporte de C++17 (por ejemplo `g++`) y `-pthread`
 - `make`
-
+- `nlohmann/json` (biblioteca C++ header-only para manejo de JSON en el buscador)
+- **Python 3.x** y `pip` (dependencias en `requirements.txt`, incluye `matplotlib`)
 ## 2. Compilación y ejecución
 
 **Paso 1 – Crear el archivo de configuración** (ver [sección 3](#3-variables-de-entorno)):
