@@ -16,6 +16,7 @@
 #include "FuncionesEntrega4/EstadisticasJuego.h"
 #include "FuncionesAdministrador/CargarUsuarios.h"
 #include "FuncionesAdministrador/Config.h"
+#include "FuncionesEntrega4/BuscadorSistOpe.h"
 
 using namespace std;
 
@@ -105,6 +106,7 @@ int main(int argc, char* argv[]) {
         cout << "8. Crear indice invertido" << endl;
         cout << "9. Estadisticas del juego multiplayer" << endl;
         cout << "10. Analisis de rendimiento del indice invertido" << endl;
+        cout << "11. Buscador SistOpe" << endl;
         
         cout << "Ingrese opcion: ";
         int opcion = verificarNumero();
@@ -181,7 +183,10 @@ int main(int argc, char* argv[]) {
             case 10:
                ejecutarAnalisisRendimiento();
                break;
-
+            case 11:
+                ejecutarBuscadorSistOpe();
+                break;
+  
             default:
                 cout << "Opcion no valida. Intente de nuevo." << endl;
                 break;

@@ -23,7 +23,6 @@ SRC = main.cpp \
       FuncionesEntrega2/ConteoUtils.cpp \
       FuncionesEntrega2/interpalindromo.cpp \
       FuncionesEntrega2/funcion.cpp
-      
 
 # --- Entrega 3: indice invertido (cada modulo = un item del enunciado) ---
 # Mis modulos
@@ -52,20 +51,13 @@ ENTREGA3_CORE_SRC = FuncionesEntrega3/Semaforos.cpp \
                     FuncionesEntrega3/NumeroThreads.cpp
 ENTREGA3_CORE_OBJ = $(ENTREGA3_CORE_SRC:.cpp=.o)
 
-# Modulos del companero (quitar el # cuando entregue sus archivos)
-# SRC += FuncionesEntrega3/CarpetaLibros.cpp
-# SRC += FuncionesEntrega3/ColaTrabajo.cpp
-# SRC += FuncionesEntrega3/ThreadsTrabajadores.cpp
-# SRC += FuncionesEntrega3/NumeroThreads.cpp
-
-
-
-# --- Entrega 4: estadisticas del juego (invoca un programa Python) ---
+# --- Entrega 4: estadisticas del juego y Buscador SistOpe ---
 SRC += FuncionesEntrega4/EstadisticasJuego.cpp
+SRC += FuncionesEntrega4/BuscadorSistOpe.cpp
 
 OBJ = $(SRC:.cpp=.o)
 
-all: programa multi servidor_juego cliente_juego bin/coordinador_rendimiento bin/generador_indice
+all: programa multi servidor_juego cliente_juego bin/coordinador_rendimiento bin/generador_indice buscador_con_cache
 
 programa: $(OBJ)
 	$(CXX) $(CXXFLAGS) -o programa $(OBJ)
@@ -90,5 +82,11 @@ bin/generador_indice: AnalisisRendimiento/generador_indice.cpp $(ENTREGA3_CORE_O
 	mkdir -p bin
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
+# Entrega 4 - Subsistema Buscador con Memoria Cache
+.PHONY: buscador_con_cache
+buscador_con_cache:
+	$(MAKE) -C BuscadorConCache
+
 clean:
 	rm -f $(OBJ) programa multi servidor_juego cliente_juego bin/coordinador_rendimiento bin/generador_indice
+	$(MAKE) -C BuscadorConCache clean
