@@ -418,32 +418,212 @@ Para eventos del servidor el jugador es `SERVIDOR` y el equipo `-`. Ejemplo real
 
 ---
 
-## 8. Estructura del repositorio
+## 8. Entrega 4 – Buscador, rendimiento, estadísticas y evidencias
+
+### 8.1 Buscador con caché e IPC
+
+El subsistema (`BuscadorConCache/`) utiliza **3 procesos independientes** comunicados mediante **4 FIFOs** (tuberías con nombre) para evitar *deadlocks*:
+
+```text
+  buscador.cpp ──FIFO──► cache.cpp ──FIFO──► motor.cpp (indice_invertido.idx, mapa_libros.txt)
+       ▲                     │                    │
+       └────────FIFO─────────┴────────FIFO────────┘
+       │
+       ▼ (al escribir 'salir': system())
+  graficar_tiempos.py ──► comparacion_tiempos.png
+```
+
+- **IPC (Comunicación entre procesos):**
+  - `buscador` ↔ `cache`: 2 FIFOs (envío de consulta y recepción de respuesta).
+  - `cache` ↔ `motor`: 2 FIFOs (envío en caso de *MISS* y recepción del resultado).
+- **Caché (`cache.cpp`):** almacena en memoria las últimas consultas resueltas usando `std::unordered_map` (búsqueda en $O(1)$) y `std::deque` para mantener el orden de llegada.
+- **Política de reemplazo (FIFO):** cuando se alcanza `CACHE_SIZE` y llega una consulta nueva (*MISS*), se expulsa la consulta más antigua (frente del `deque`).
+- **Score y `TOPK` (`motor.cpp`):** consulta `indice_invertido.idx` y `mapa_libros.txt`, calcula la relevancia de los documentos y devuelve únicamente los `TOPK` libros con mayor puntaje.
+- **Formato JSON y automatización:** las respuestas se intercambian en JSON y se registran en `BuscadorConCache/consultas.jsonl`. Al escribir `salir` o `exit`, `buscador.cpp` envía `CMD_EXIT`, cierra las FIFOs, espera a los procesos hijos (`waitpid`) e invoca automáticamente `graficar_tiempos.py` mediante `system()`. El gráfico generado usa **barras agrupadas** (azul para **Motor**, naranja para **Caché**) mostrando el texto real de las últimas 5 consultas comparables en el eje X.
+
+---
+
+### 8.2 Análisis de rendimiento
+
+- **Ejecuciones:** la opción **10. Análisis de rendimiento del índice invertido** ejecuta `bin/coordinador_rendimiento`, que invoca secuencialmente `bin/generador_indice` sobre la carpeta `LIBROS_DIR`.
+- **`N_THREADS`:** se evalúan **5 configuraciones** con distinta cantidad de threads trabajadores: `1, 2, 4, 8 y 16`.
+- **Tiempos y gráficos:** los tiempos totales de indexación se registran en `resultados/analisis_rendimiento.csv` (`PATH_LOG_RENDIMIENTO`). Luego, `AnalisisRendimiento/analisis_rendimiento.py` procesa ese CSV y genera los gráficos de tiempo de ejecución, productividad y *speedup* en `resultados/analisis_rendimiento/`.
+
+---
+
+### 8.3 Estadísticas del juego
+
+Métricas generadas a partir de `juego.log` y almacenadas en `resultados/estadisticas_juego/`:
+
+| Estadística | Archivo | Objetivo | Datos utilizados | Cálculo | Interpretación |
+|:------------|:--------|:---------|:-----------------|:--------|:---------------|
+| Jugadores por equipo | `01_jugadores_por_equipo.png` | Ver distribución de participantes | Eventos `INGRESA_EQUIPO` en `juego.log` | Conteo de jugadores únicos por equipo | Comprueba el balance inicial de los equipos |
+| Partidas ganadas | `02_partidas_ganadas.png` | Identificar equipos con más victorias | Eventos `FIN_PARTIDA` (`ganador=...`) | Conteo acumulado de triunfos por equipo | Muestra qué equipo tuvo mejor desempeño histórico |
+| Duración de partidas | `03_duracion_partidas.png` | Evaluar el tiempo de juego | Timestamps de `INICIO_PARTIDA` y `FIN_PARTIDA` | Diferencia de tiempo (`fin - inicio`) por partida | Permite detectar partidas muy cortas o prolongadas |
+| Resultados del dado | `04_resultados_dado.png` | Verificar distribución aleatoria del dado | Eventos `LANZA_DADO` | Frecuencia de aparición de cada cara (`1..R`) | Evalúa si el generador aleatorio es uniforme |
+| Tiempo de respuesta | `05_tiempo_respuesta.png` | Medir fluidez y latencia de turnos | Timestamps entre `TURNO` y `LANZA_DADO` | Tiempo transcurrido por jugador/turno | Refleja la rapidez de interacción en red |
+
+---
+
+### 8.4 Variables de entorno (Entrega 4)
+
+#### Buscador con caché
+
+| Variable | Descripción | Validación | Ejemplo |
+|:---------|:------------|:-----------|:--------|
+| `CACHE_SIZE` | Capacidad máxima de consultas en caché (FIFO) | Entero positivo | `5` |
+| `TOPK` | Cantidad máxima de libros devueltos por consulta | Entero positivo | `3` |
+| `BUSCADOR_PATH` | Ruta al ejecutable del buscador | Debe existir | `./BuscadorConCache/buscador` |
+| `LOG_BUSCADOR_PATH` | Archivo JSONL donde se registran las consultas | Ruta válida | `./BuscadorConCache/consultas.jsonl` |
+
+#### Análisis de rendimiento
+
+| Variable | Descripción | Ejemplo |
+|:---------|:------------|:--------|
+| `PATH_ANALISIS_RENDIMIENTO` | Ejecutable coordinador | `bin/coordinador_rendimiento` |
+| `PATH_GENERADOR_INDICE` | Ejecutable generador | `bin/generador_indice` |
+| `PATH_LOG_RENDIMIENTO` | CSV de salida con mediciones | `resultados/analisis_rendimiento.csv` |
+| `PATH_PYTHON_RENDIMIENTO` | Script Python de rendimiento | `AnalisisRendimiento/analisis_rendimiento.py` |
+| `PATH_GRAFICOS_RENDIMIENTO` | Carpeta de gráficos generados | `resultados/analisis_rendimiento` |
+| `PATH_PYTHON_BIN` | Intérprete Python | `python3` |
+
+---
+
+### 8.5 Evidencias (JSON, logs y gráficos)
+
+#### Ejemplo real en `BuscadorConCache/consultas.jsonl`
+
+```json
+{
+    "origen_respuesta": "MOTOR_BUSQUEDA",
+    "query": "a",
+    "respuesta": [
+        {
+            "libro": "Don_Quijote.txt",
+            "score": 9934
+        },
+        {
+            "libro": "Familiar_Quotations.txt",
+            "score": 9459
+        },
+        {
+            "libro": "Plant_Lore_Legends_and_Lyrics.txt",
+            "score": 6607
+        }
+    ],
+    "tiempo_cache_ms": 0.000275,
+    "tiempo_motor_ms": 0.019276,
+    "tiempo_total_ms": 0.360485,
+    "topk": 3
+}
+
+{
+    "origen_respuesta": "MOTOR_BUSQUEDA",
+    "query": "o",
+    "respuesta": [
+        {
+            "libro": "Don_Quijote.txt",
+            "score": 1217
+        },
+        {
+            "libro": "The_Book_of_the_Thousand_Nights_and_a_Night_Volume_07.txt",
+            "score": 1106
+        },
+        {
+            "libro": "The_Book_of_the_Thousand_Nights_and_a_Night_Volume_08.txt",
+            "score": 1085
+        }
+    ],
+    "tiempo_cache_ms": 0.000313,
+    "tiempo_motor_ms": 0.016609,
+    "tiempo_total_ms": 0.255724,
+    "topk": 3
+}
 
 ```
+
+#### Gráficos generados
+
+- **Buscador (Motor vs Caché):**
+  ![Rendimiento del buscador](BuscadorConCache/comparacion_tiempos.png)
+- **Estadísticas del juego:**
+  - ![Jugadores por equipo](resultados/estadisticas_juego/01_jugadores_por_equipo.png)
+  - ![Partidas ganadas](resultados/estadisticas_juego/02_partidas_ganadas.png)
+  - ![Duración de partidas](resultados/estadisticas_juego/03_duracion_partidas.png)
+  - ![Resultados del dado](resultados/estadisticas_juego/04_resultados_dado.png)
+  - ![Tiempo de respuesta](resultados/estadisticas_juego/05_tiempo_respuesta.png)
+  
+  
+ ## 9. Estructura del repositorio
+
+```text
 .
-├── main.cpp                     Menú principal
-├── Makefile                     Compila los programas principales y las herramientas de análisis
-├── .env.example                 Plantilla de variables de entorno (copiar a .env)
-├── Database/                    USUARIOS.txt, PERFILES.txt y LIBROS/
-├── FuncionesAdministrador/      Gestión de usuarios/perfiles y lectura del .env (Config.cpp)
-├── FuncionesInterfaz/           Menús de gestión
-├── FuncionesEntrega2/           Palíndromo, función y conteos de texto
-├── FuncionesEntrega3/           Problema 1: índice invertido
-│   ├── IndiceInvertido.*          Opción de menú: coordina todos los pasos        (1.1)
-│   ├── CarpetaLibros.*            Verificación y listado de la carpeta de libros   (1.3)
-│   ├── ColaTrabajo.*              Cola de trabajo compartida                       (1.4)
-│   ├── ThreadsTrabajadores.*      Creación y ciclo de vida de los threads          (1.5)
-│   ├── NumeroThreads.*            Lectura y validación de N_THREADS                (1.6)
-│   ├── Semaforos.*                Clase Semaforo y Guardia                         (1.7)
-│   ├── ConteoPalabras.*           Conteo de palabras por libro                     (1.8)
-│   ├── IdentificacionLibros.*     ID de libros y archivo ID;nombre                 (1.9)
-│   ├── ConstruccionIndice.*       Índice global y escritura del .idx               (1.10)
-│   └── Finalizacion.*             Progreso, join y resumen final                   (1.11)
-├── Juego/                       Problema 2: juego multiplayer
-│   ├── ServidorJuego.cpp          Servidor
-│   ├── ClienteJuego.cpp           Cliente
-│   └── Protocolo.h                Envío y lectura de líneas por socket
-├── AnalisisRendimiento/         Coordinador, generador del índice y gráficos de rendimiento
-└── ProgramaMultiMatriz/         Multiplicación de matrices
-```
+├── main.cpp                         Menú principal
+├── funcionesGenerales.cpp           Utilidades generales
+├── Makefile                         Compila los programas principales, BuscadorConCache y análisis
+├── .env.example                     Plantilla de variables de entorno (copiar a .env)
+├── .gitignore                       Excluye binarios, .o, .env y archivos generados
+├── requirements.txt                 Dependencias de Python (matplotlib, etc.)
+├── AnalisisRendimiento/             Evaluación de tiempos del índice invertido
+│   ├── analisis_rendimiento.py      Genera gráficos a partir del CSV de mediciones
+│   ├── coordinador_rendimiento.cpp  Ejecuta el generador con 1, 2, 4, 8 y 16 threads
+│   └── generador_indice.cpp         Versión del generador usada para benchmark
+├── bin/                             Ejecutables compilados de AnalisisRendimiento
+│   ├── coordinador_rendimiento
+│   └── generador_indice
+├── BuscadorConCache/                Subsistema de búsqueda con caché e IPC (Entrega 4)
+│   ├── buscador.cpp / .h            Proceso principal (interfaz, FIFOs, JSONL y llamado a Python)
+│   ├── cache.cpp / .h               Proceso caché (unordered_map + deque con reemplazo FIFO)
+│   ├── motor.cpp / .h               Proceso motor (consulta índice invertido y calcula TOPK)
+│   ├── ipc_config.h                 Rutas y configuración de FIFOs/comandos IPC
+│   ├── json.hpp                     Biblioteca nlohmann/json (header-only)
+│   ├── graficar_tiempos.py          Genera comparacion_tiempos.png (Motor vs Caché)
+│   ├── Makefile                     Compilación del subsistema BuscadorConCache
+│   ├── consultas.jsonl              Log de consultas en formato JSONL (generado)
+│   └── comparacion_tiempos.png      Gráfico de barras agrupadas (generado)
+├── Database/                        Datos del sistema
+│   ├── LIBROS/                      Libros .txt para indexación
+│   ├── A.txt, B.txt                 Matrices de prueba
+│   ├── PERFILES.txt                 Perfiles registrados
+│   └── USUARIOS.txt                 Usuarios registrados
+├── FuncionesAdministrador/          Gestión de usuarios/perfiles y lectura de .env
+│   ├── CargarPerfiles.cpp / .h
+│   ├── CargarUsuarios.cpp / .h
+│   ├── Config.cpp / .h              Lectura y validación de variables de entorno
+│   ├── crearPerfil.cpp / .h
+│   ├── CrearUsuario.cpp / .h
+│   ├── EliminarPerfiles.cpp / .h
+│   ├── EliminarUsuario.cpp / .h
+│   ├── ListarPerfiles.cpp / .h
+│   └── ListarUsuario.cpp / .h
+├── FuncionesEntrega2/               Módulos de la Entrega 2
+│   ├── ConteoArchivo.cpp / .h
+│   ├── ConteoTexto.cpp / .h
+│   ├── ConteoUtils.cpp / .h
+│   ├── funcion.cpp / .h
+│   └── interpalindromo.cpp / .h
+├── FuncionesEntrega3/               Problema 1: índice invertido paralelo
+│   ├── IndiceInvertido.*            Coordinación de la opción de menú
+│   ├── CarpetaLibros.*              Verificación y listado de la carpeta de libros
+│   ├── ColaTrabajo.*                Cola de trabajo compartida
+│   ├── ThreadsTrabajadores.*        Creación y ciclo de vida de los threads
+│   ├── NumeroThreads.*              Lectura y validación de N_THREADS
+│   ├── Semaforos.*                  Clase Semaforo y Guardia
+│   ├── ConteoPalabras.*             Conteo de palabras por libro
+│   ├── IdentificacionLibros.*       ID de libros y archivo ID;nombre
+│   ├── ConstruccionIndice.*         Índice global y escritura del .idx
+│   └── Finalizacion.*               Progreso, join y resumen final
+├── FuncionesEntrega4/               Integración de Entrega 4 en el menú principal
+│   ├── BuscadorSistOpe.cpp / .h     Lanzador del subsistema BuscadorConCache
+│   ├── EstadisticasJuego.cpp / .h   Lanzador de estadísticas del juego
+│   ├── estadisticas_juego.py        Generación de gráficos desde juego.log
+│   └── jugar_partidas_bots.py       Script de simulación de partidas con bots
+├── FuncionesInterfaz/               Menús de gestión de usuarios y perfiles
+├── Juego/                           Problema 2: juego multiplayer por sockets
+│   ├── ServidorJuego.cpp
+│   ├── ClienteJuego.cpp
+│   └── Protocolo.h
+├── ProgramaMultiMatriz/             Multiplicación de matrices
+└── resultados/                      Gráficos y CSV generados
+    ├── analisis_rendimiento/
+    └── estadisticas_juego/
