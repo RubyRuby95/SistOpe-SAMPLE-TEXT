@@ -1,0 +1,11 @@
+# Archivos locales de entorno
+.env
+
+# Archivos generados por Makefile
+*.o
+/programa
+/multi
+/bin/
+
+# Salidas de compilacion y depuracion
+*.out
