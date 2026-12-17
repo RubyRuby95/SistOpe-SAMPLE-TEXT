@@ -1,0 +1,13 @@
+{"cantidad_resultados":0,"fecha_hora":"2026-12-15 20:14:20","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"1231","tiempo_cache_ms":0.000555,"tiempo_motor_ms":0.003363,"tiempo_total_ms":0.459398}
+{"cantidad_resultados":0,"fecha_hora":"2026-12-15 20:14:29","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"17672","tiempo_cache_ms":0.000202,"tiempo_motor_ms":0.003617,"tiempo_total_ms":0.363743}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:21:56","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"a","tiempo_cache_ms":0.000354,"tiempo_motor_ms":0.013264,"tiempo_total_ms":0.401919}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:22:07","origen_respuesta":"CACHE","pid":17672,"query":"a","tiempo_cache_ms":0.000143,"tiempo_motor_ms":0.0,"tiempo_total_ms":0.156465}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:22:08","origen_respuesta":"CACHE","pid":17672,"query":"a","tiempo_cache_ms":0.000134,"tiempo_motor_ms":0.0,"tiempo_total_ms":0.287183}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:22:09","origen_respuesta":"CACHE","pid":17672,"query":"a","tiempo_cache_ms":0.000128,"tiempo_motor_ms":0.0,"tiempo_total_ms":0.249484}
+{"cantidad_resultados":1,"fecha_hora":"2026-12-15 20:22:16","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"adyacente","tiempo_cache_ms":0.000427,"tiempo_motor_ms":0.008114,"tiempo_total_ms":0.296177}
+{"cantidad_resultados":0,"fecha_hora":"2026-12-15 20:22:19","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"queque","tiempo_cache_ms":0.000435,"tiempo_motor_ms":0.003129,"tiempo_total_ms":0.454011}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:22:21","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"quiero","tiempo_cache_ms":0.001938,"tiempo_motor_ms":0.010732,"tiempo_total_ms":0.185436}
+{"cantidad_resultados":0,"fecha_hora":"2026-12-15 20:22:33","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"0","tiempo_cache_ms":0.000375,"tiempo_motor_ms":0.003659,"tiempo_total_ms":0.472225}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:24:18","origen_respuesta":"MOTOR_BUSQUEDA","pid":17672,"query":"\u001b[A","tiempo_cache_ms":0.000675,"tiempo_motor_ms":0.018152,"tiempo_total_ms":0.398033}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:24:23","origen_respuesta":"MOTOR_BUSQUEDA","pid":18005,"query":"o","tiempo_cache_ms":0.000244,"tiempo_motor_ms":0.014817,"tiempo_total_ms":0.468536}
+{"cantidad_resultados":3,"fecha_hora":"2026-12-15 20:24:25","origen_respuesta":"CACHE","pid":18005,"query":"o","tiempo_cache_ms":0.000114,"tiempo_motor_ms":0.0,"tiempo_total_ms":0.269852}
