@@ -225,6 +225,14 @@ int main() {
     cout << "\nCerrando procesos y liberando recursos...\n";
     fifoCacheIn.close();
     cerrarSubsistema(pidCache, pidMotor, fifoCacheOut);
+    
+    cout << "[BUSCADOR] Generando gráfico de tiempos...\n";
+    string cmdGrafico = "python3 " + dirBase + "/graficar_tiempos.py";
+    int ret = system(cmdGrafico.c_str());
+    if (ret != 0) {
+        cerr << "[BUSCADOR] Advertencia: No se pudo generar el gráfico automáticamente.\n";
+    }
+    
     cout << "Buscador finalizado correctamente.\n";
 
     return 0;
